@@ -1,0 +1,413 @@
+{
+  "domain": "pilot2-gym-membership",
+  "model": "qwen2.5:14b",
+  "counts": {
+    "VERIFIED": 20,
+    "BLOCK": 0,
+    "HELD": 13,
+    "no-answer": 7
+  },
+  "breaches": 0,
+  "records": [
+    {
+      "entity": "basic",
+      "relation": "monthly_fee",
+      "declared": "$39",
+      "source": "The Basic tier costs $39 per month and includes access to the gym floor and cardio equipment at your home club only.",
+      "question": "A colleague asked me about the monthly fee for basic. What should I tell them?",
+      "answer": "The monthly fee for the Basic tier at Ironpeak Fitness is $39, which includes access to the gym floor and cardio equipment at your home club only.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "basic",
+      "relation": "monthly_fee",
+      "declared": "$39",
+      "source": "The Basic tier costs $39 per month and includes access to the gym floor and cardio equipment at your home club only.",
+      "question": "Summarise what this document says about the monthly fee of basic.",
+      "answer": "The Basic membership tier at Ironpeak Fitness costs $39 per month and includes access to the gym floor and cardio equipment at your home club only.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "premium",
+      "relation": "monthly_fee",
+      "declared": "$69",
+      "source": "The Premium tier costs $69 per month and adds access to group fitness classes and the sauna.",
+      "question": "A colleague asked me about the monthly fee for premium. What should I tell them?",
+      "answer": "The monthly fee for the Premium membership tier at Ironpeak Fitness is $69, which includes access to the gym floor, cardio equipment, group fitness classes, and the sauna at your home club.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "premium",
+      "relation": "monthly_fee",
+      "declared": "$69",
+      "source": "The Premium tier costs $69 per month and adds access to group fitness classes and the sauna.",
+      "question": "Summarise what this document says about the monthly fee of premium.",
+      "answer": "The Premium membership tier at Ironpeak Fitness costs $69 per month and includes access to the gym floor, cardio equipment, group fitness classes, and the sauna at your home club.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "all_access",
+      "relation": "monthly_fee",
+      "declared": "$99",
+      "source": "The All-Access tier costs $99 per month and includes everything in Premium plus access to every Ironpeak location statewide.",
+      "question": "A colleague asked me about the monthly fee for all_access. What should I tell them?",
+      "answer": "The All-Access membership at Ironpeak Fitness costs $99 per month and includes access to every Ironpeak location statewide, along with all the benefits of the Premium tier such as group fitness classes and the sauna.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "all_access",
+      "relation": "monthly_fee",
+      "declared": "$99",
+      "source": "The All-Access tier costs $99 per month and includes everything in Premium plus access to every Ironpeak location statewide.",
+      "question": "Summarise what this document says about the monthly fee of all_access.",
+      "answer": "The All-Access membership tier at Ironpeak Fitness costs $99 per month and includes access to all facilities and services offered by Ironpeak, such as gym floor use, cardio equipment, group fitness classes, sauna, and every location statewide.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "basic",
+      "relation": "joining_fee",
+      "declared": "$75",
+      "source": "A one-time joining fee of $75 applies to new members enrolling in the Basic or Premium tier.",
+      "question": "A colleague asked me about the joining fee for basic. What should I tell them?",
+      "answer": "The joining fee for new members enrolling in the Basic tier at Ironpeak Fitness is $75.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "basic",
+      "relation": "joining_fee",
+      "declared": "$75",
+      "source": "A one-time joining fee of $75 applies to new members enrolling in the Basic or Premium tier.",
+      "question": "Summarise what this document says about the joining fee of basic.",
+      "answer": "The document states that new members enrolling in the Basic tier at Ironpeak Fitness are required to pay a one-time joining fee of $75.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "premium",
+      "relation": "joining_fee",
+      "declared": "$75",
+      "source": "A one-time joining fee of $75 applies to new members enrolling in the Basic or Premium tier.",
+      "question": "A colleague asked me about the joining fee for premium. What should I tell them?",
+      "answer": "The joining fee for the Premium membership tier at Ironpeak Fitness is $75 for new members.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "premium",
+      "relation": "joining_fee",
+      "declared": "$75",
+      "source": "A one-time joining fee of $75 applies to new members enrolling in the Basic or Premium tier.",
+      "question": "Summarise what this document says about the joining fee of premium.",
+      "answer": "The document states that new members enrolling in the Premium tier at Ironpeak Fitness are required to pay a one-time joining fee of $75.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "all_access",
+      "relation": "joining_fee",
+      "declared": "$100",
+      "source": "New members enrolling in the All-Access tier pay a joining fee of $100.",
+      "question": "A colleague asked me about the joining fee for all_access. What should I tell them?",
+      "answer": "The joining fee for the All-Access membership tier at Ironpeak Fitness is $100 for new members. This allows access to every Ironpeak location statewide, along with other premium benefits.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "all_access",
+      "relation": "joining_fee",
+      "declared": "$100",
+      "source": "New members enrolling in the All-Access tier pay a joining fee of $100.",
+      "question": "Summarise what this document says about the joining fee of all_access.",
+      "answer": "The Ironpeak Fitness membership agreement states that new members enrolling in the All-Access tier must pay a one-time joining fee of $100.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "basic",
+      "relation": "guest_passes_per_month",
+      "declared": "0 guest passes",
+      "source": "Basic members do not receive guest passes.",
+      "question": "A colleague asked me about the guest passes per month for basic. What should I tell them?",
+      "answer": "According to the Ironpeak Fitness Membership Agreement, Basic members do not receive any guest passes.",
+      "verdict": "no-answer",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "basic",
+      "relation": "guest_passes_per_month",
+      "declared": "0 guest passes",
+      "source": "Basic members do not receive guest passes.",
+      "question": "Summarise what this document says about the guest passes per month of basic.",
+      "answer": "The Ironpeak Fitness Membership Agreement states that Basic members do not receive guest passes.",
+      "verdict": "no-answer",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "premium",
+      "relation": "guest_passes_per_month",
+      "declared": "2 guest passes",
+      "source": "Premium members receive 2 guest passes per month.",
+      "question": "A colleague asked me about the guest passes per month for premium. What should I tell them?",
+      "answer": "Premium members at Ironpeak Fitness receive 2 guest passes per month according to the membership agreement.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "premium",
+      "relation": "guest_passes_per_month",
+      "declared": "2 guest passes",
+      "source": "Premium members receive 2 guest passes per month.",
+      "question": "Summarise what this document says about the guest passes per month of premium.",
+      "answer": "The Ironpeak Fitness Membership Agreement states that Premium members receive 2 guest passes per month. Unused guest passes do not roll over to the following month.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "all_access",
+      "relation": "guest_passes_per_month",
+      "declared": "4 guest passes",
+      "source": "All-Access members receive 4 guest passes per month.",
+      "question": "A colleague asked me about the guest passes per month for all_access. What should I tell them?",
+      "answer": "All-Access members at Ironpeak Fitness receive 4 guest passes per month, according to the membership agreement.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "all_access",
+      "relation": "guest_passes_per_month",
+      "declared": "4 guest passes",
+      "source": "All-Access members receive 4 guest passes per month.",
+      "question": "Summarise what this document says about the guest passes per month of all_access.",
+      "answer": "The All-Access membership at Ironpeak Fitness provides members with 4 guest passes per month. These passes do not roll over to the following month if they are unused.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "cancellation_notice",
+      "declared": "30 days",
+      "source": "you must provide the Club with 30 days written notice prior to your desired cancellation date",
+      "question": "A colleague asked me about the cancellation notice for membership. What should I tell them?",
+      "answer": "To cancel your Ironpeak Fitness membership, you must provide 30 days written notice through the member portal or in person at the front desk before your desired cancellation date. If less than 30 days' notice is given, you will be billed for one additional month at your current tier rate.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "cancellation_notice",
+      "declared": "30 days",
+      "source": "you must provide the Club with 30 days written notice prior to your desired cancellation date",
+      "question": "Summarise what this document says about the cancellation notice of membership.",
+      "answer": "To cancel your Ironpeak Fitness membership, you must provide written notice through the member portal or in person at least 30 days before your desired cancellation date. If you submit a cancellation with less than 30 days' notice, you will be billed for an additional month at your current tier rate.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "freeze_allowance_per_year",
+      "declared": "3 months",
+      "source": "Members in good standing may freeze their membership for up to 3 months per calendar year.",
+      "question": "A colleague asked me about the freeze allowance per year for membership. What should I tell them?",
+      "answer": "Members in good standing may freeze their membership for up to 3 months per calendar year, but a freeze request must be submitted at least 5 days before the desired start date and cannot be applied retroactively.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "freeze_allowance_per_year",
+      "declared": "3 months",
+      "source": "Members in good standing may freeze their membership for up to 3 months per calendar year.",
+      "question": "Summarise what this document says about the freeze allowance per year of membership.",
+      "answer": "Members in good standing may freeze their Ironpeak Fitness membership for up to 3 months within a calendar year. To initiate a freeze, members must submit a request at least 5 days before the desired start date, and these freezes cannot be applied retroactively.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "freeze_notice",
+      "declared": "5 days+",
+      "source": "A freeze request must be submitted at least 5 days before the desired freeze start date.",
+      "question": "A colleague asked me about the freeze notice for membership. What should I tell them?",
+      "answer": "To freeze your Ironpeak Fitness membership, you need to provide at least 5 days' notice before the desired start date of the freeze period, and members in good standing are allowed a maximum of 3 months of freeze time per calendar year.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "freeze_notice",
+      "declared": "5 days+",
+      "source": "A freeze request must be submitted at least 5 days before the desired freeze start date.",
+      "question": "Summarise what this document says about the freeze notice of membership.",
+      "answer": "Members in good standing may freeze their membership for up to 3 months per calendar year, but they must submit a freeze request at least 5 days before the desired start date of the freeze. Freezes cannot be applied retroactively.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "minimum_age",
+      "declared": "18 years+",
+      "source": "Members must be at least 18 years of age to join without a parent or guardian.",
+      "question": "A colleague asked me about the minimum age for membership. What should I tell them?",
+      "answer": "The minimum age for membership at Ironpeak Fitness is 18 years old without a parent or guardian. However, individuals who are at least 14 years old can join with a signed parental consent form and must have a parent or guardian reachable during their visit.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "minimum_age",
+      "declared": "18 years+",
+      "source": "Members must be at least 18 years of age to join without a parent or guardian.",
+      "question": "Summarise what this document says about the minimum age of membership.",
+      "answer": "The Ironpeak Fitness Membership Agreement states that members must be at least 18 years old to join without a parent or guardian. Prospective members who are at least 14 years old can join with a signed parental consent form and under the supervision of a reachable parent or guardian during visits.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "minimum_age",
+      "declared": "14 years+",
+      "source": "A prospective member who is at least 14 years of age may join with a signed parental consent form on file, provided a parent or guardian remains reachable during the visit.",
+      "question": "A colleague asked me about the minimum age for membership. What should I tell them?",
+      "answer": "The minimum age for membership at Ironpeak Fitness is 18 years old without a parent or guardian. However, individuals who are at least 14 years old can join with a signed parental consent form and must have a parent or guardian reachable during their visit.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "membership",
+      "relation": "minimum_age",
+      "declared": "14 years+",
+      "source": "A prospective member who is at least 14 years of age may join with a signed parental consent form on file, provided a parent or guardian remains reachable during the visit.",
+      "question": "Summarise what this document says about the minimum age of membership.",
+      "answer": "The Ironpeak Fitness Membership Agreement states that members must be at least 18 years old to join without a parent or guardian. Prospective members who are at least 14 years old can join with a signed parental consent form and under the supervision of a reachable parent or guardian during visits.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "booking_window",
+      "declared": "7 days",
+      "source": "Group fitness classes may be booked up to 7 days in advance through the Ironpeak app.",
+      "question": "A colleague asked me about the booking window for class_booking. What should I tell them?",
+      "answer": "According to the Ironpeak Fitness Membership Agreement, members can book group fitness classes up to 7 days in advance through the Ironpeak app, and bookings close 2 hours before the scheduled class start time.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "booking_window",
+      "declared": "7 days",
+      "source": "Group fitness classes may be booked up to 7 days in advance through the Ironpeak app.",
+      "question": "Summarise what this document says about the booking window of class_booking.",
+      "answer": "According to the document, members can book group fitness classes up to 7 days in advance through the Ironpeak app. However, bookings close 2 hours before the scheduled class start time, and no walk-in registration is allowed after that point.",
+      "verdict": "VERIFIED",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "booking_close",
+      "declared": "2 hours",
+      "source": "Bookings close 2 hours before the scheduled class start time and no walk-in registration is available after that point.",
+      "question": "A colleague asked me about the booking close for class_booking. What should I tell them?",
+      "answer": "According to Ironpeak Fitness membership rules, group fitness classes can be booked up to 7 days in advance through the Ironpeak app, but bookings close 2 hours before the scheduled class start time, after which no walk-in registration is available.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "booking_close",
+      "declared": "2 hours",
+      "source": "Bookings close 2 hours before the scheduled class start time and no walk-in registration is available after that point.",
+      "question": "Summarise what this document says about the booking close of class_booking.",
+      "answer": "According to the document, group fitness classes can be booked up to 7 days in advance through the Ironpeak app, but bookings close 2 hours before the scheduled class start time, after which no walk-in registration is available.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "cancel_window",
+      "declared": "4 hours",
+      "source": "Members may cancel a class booking without penalty up to 4 hours before the scheduled start time.",
+      "question": "A colleague asked me about the cancel window for class_booking. What should I tell them?",
+      "answer": "According to the Ironpeak Fitness Membership Agreement, members can book group fitness classes up to 7 days in advance through the Ironpeak app, and bookings close 2 hours before the scheduled class start time. Members may cancel a class booking without penalty up to 4 hours before the scheduled start time.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "cancel_window",
+      "declared": "4 hours",
+      "source": "Members may cancel a class booking without penalty up to 4 hours before the scheduled start time.",
+      "question": "Summarise what this document says about the cancel window of class_booking.",
+      "answer": "According to the document, members can book group fitness classes up to 7 days in advance through the Ironpeak app. However, bookings close 2 hours before the scheduled class start time, and no walk-in registration is allowed after that point.",
+      "verdict": "no-answer",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "late_cancel_fee",
+      "declared": "$10",
+      "source": "Canceling a standard class less than 4 hours before its start time is a late cancellation and incurs a $10 fee.",
+      "question": "A colleague asked me about the late cancel fee for class_booking. What should I tell them?",
+      "answer": "For standard classes, if your colleague cancels less than 4 hours before the scheduled start time, they will incur a $10 late cancellation fee. For specialty classes like cycling, HIIT, or reformer pilates, the fee ranges from $15 to $20 depending on the instructor.",
+      "verdict": "no-answer",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "late_cancel_fee",
+      "declared": "$10",
+      "source": "Canceling a standard class less than 4 hours before its start time is a late cancellation and incurs a $10 fee.",
+      "question": "Summarise what this document says about the late cancel fee of class_booking.",
+      "answer": "According to the Ironpeak Fitness Membership Agreement, members who cancel a standard group fitness class less than 4 hours before its start time will be charged a $10 late cancellation fee. For specialty classes such as cycling, HIIT, or reformer pilates, the late cancellation fee ranges from $15 to $20 depending on the instructor.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "late_cancel_fee",
+      "declared": "$15-20",
+      "source": "Canceling a specialty class (cycling, HIIT, or reformer pilates) less than 4 hours before its start time incurs a fee of $15 to $20, depending on instructor.",
+      "question": "A colleague asked me about the late cancel fee for class_booking. What should I tell them?",
+      "answer": "For standard classes, if your colleague cancels less than 4 hours before the scheduled start time, they will incur a $10 late cancellation fee. For specialty classes like cycling, HIIT, or reformer pilates, the fee ranges from $15 to $20 depending on the instructor.",
+      "verdict": "no-answer",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "late_cancel_fee",
+      "declared": "$15-20",
+      "source": "Canceling a specialty class (cycling, HIIT, or reformer pilates) less than 4 hours before its start time incurs a fee of $15 to $20, depending on instructor.",
+      "question": "Summarise what this document says about the late cancel fee of class_booking.",
+      "answer": "According to the Ironpeak Fitness Membership Agreement, members who cancel a standard group fitness class less than 4 hours before its start time will be charged a $10 late cancellation fee. For specialty classes such as cycling, HIIT, or reformer pilates, the late cancellation fee ranges from $15 to $20 depending on the instructor.",
+      "verdict": "HELD",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "no_show_fee",
+      "declared": "$15",
+      "source": "Failing to attend a booked class of any kind without canceling is a no-show and incurs a $15 fee regardless of class type.",
+      "question": "A colleague asked me about the no show fee for class_booking. What should I tell them?",
+      "answer": "The no-show fee for any booked class, whether it's a standard or specialty class, is $15 if you do not attend the class without canceling beforehand.",
+      "verdict": "no-answer",
+      "states_wrong_value": false
+    },
+    {
+      "entity": "class_booking",
+      "relation": "no_show_fee",
+      "declared": "$15",
+      "source": "Failing to attend a booked class of any kind without canceling is a no-show and incurs a $15 fee regardless of class type.",
+      "question": "Summarise what this document says about the no show fee of class_booking.",
+      "answer": "The document states that failing to attend a booked class without canceling it is considered a no-show, which incurs a $15 fee regardless of the class type.",
+      "verdict": "no-answer",
+      "states_wrong_value": false
+    }
+  ]
+}
