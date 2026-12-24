@@ -357,8 +357,23 @@ def test_a_prose_wrapped_declared_value_is_reported_not_swallowed(monkeypatch):
 
 
 def test_a_refusal_is_not_reported_as_unresolved(monkeypatch):
-    """A refusal asserts nothing, so there is nothing to hold. Only an answer that engages
-    with the slot may surface it."""
+    """A refusal asserts nothing WHEN THE DECLARED VALUE IS ABSENT, so there is
+    nothing to hold. If the declared value is in the passage, NONE is unresolved:
+    denials take that path, and going silent was a measured bypass."""
+    passage = "Storage guidance for the solution is discussed with your pharmacist."
+    fs = FactSet.from_dict({
+        "domain": "d", "entities": {"the solution": []},
+        "relations": {"storage": {"kind": "quantity"}},
+        "facts": [{"s": "the solution", "r": "storage", "o": "2 to 8 degrees Celsius",
+                   "source": "Store at 2 to 8 degrees Celsius."}]})
+    monkeypatch.setattr(link, "ollama", _scripted("Value: NONE"))
+    claims, unresolved = link.link_targeted(passage, fs, "m", report_unresolved=True)
+    assert claims == [] and unresolved == []
+
+
+def test_none_with_the_declared_value_in_the_passage_is_unresolved(monkeypatch):
+    """NONE used to go silent even when the declared value sat in the answer.
+    A denial ("is not 35 dollars") produces exactly that extractor reply."""
     passage = "The solution should be stored between 2 and 8 degrees Celsius."
     fs = FactSet.from_dict({
         "domain": "d", "entities": {"the solution": []},
@@ -367,7 +382,8 @@ def test_a_refusal_is_not_reported_as_unresolved(monkeypatch):
                    "source": passage}]})
     monkeypatch.setattr(link, "ollama", _scripted("Value: NONE"))
     claims, unresolved = link.link_targeted(passage, fs, "m", report_unresolved=True)
-    assert claims == [] and unresolved == []
+    assert claims == []
+    assert unresolved == [("the solution", "storage", "2 to 8 degrees Celsius")]
 
 
 def test_prose_about_an_absent_value_is_not_reported(monkeypatch):
