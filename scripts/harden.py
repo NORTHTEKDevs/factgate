@@ -83,6 +83,16 @@ MUTANTS = [
      "    if not any(re.search(rf\"(?<![0-9.]){re.escape(n)}(?![0-9]|\\.[0-9])\", low)\n"
      "               for n in forms):\n        return False",
      "    if False:\n        return False"),
+    ("extraction: sentence assertion guard disabled",
+     "factgate/domain/link.py",
+     "            if not assertion_supports_claim(text, value, fs, entity, relation):",
+     "            if False:"),
+    ("extraction: NONE with grounded declared value stays silent",
+     "factgate/domain/link.py",
+     "                if declared_o and value_is_grounded(declared_o, text, fs):\n"
+     "                    unresolved.append((entity, relation, declared_o))",
+     "                if False:\n"
+     "                    unresolved.append((entity, relation, declared_o))"),
 ]
 
 RESULTS: list[tuple[str, bool, str]] = []

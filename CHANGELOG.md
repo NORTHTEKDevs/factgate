@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **Sentence-level assertion guards.** A matching number is no longer VERIFIED when the
+  sentence that states it denies the value, retires it ("no longer", "used to be"),
+  turns it into a bound ("at least"), or adds a frequency or condition the fact never
+  declared. Those slots are HELD.
+- **NONE plus a grounded declared value is unresolved.** A denial such as "the overdraft
+  fee is not 35 dollars" made the extractor answer NONE and previously produced no
+  verdict. The slot is now HELD.
+- **Spelled-out units count as competing candidates.** "40 milligrams per kilogram"
+  beside a planted "15 mg/kg" is ambiguous, so a hostile extractor cannot verify the
+  planted figure.
+- Mutation gate extended to 21 checks so the two new extraction defences cannot be
+  disabled unnoticed.
+
 ## 0.3.0 — 2026-08-03
 
 The release in which the project moved from adversarial hunting to machine-checked proofs,

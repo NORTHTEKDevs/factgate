@@ -12,7 +12,7 @@ for the exact boundary.
 
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
-![Tests](https://img.shields.io/badge/tests-816%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-851%20passing-brightgreen)
 
 ## The idea
 
@@ -70,21 +70,21 @@ claim. Full RCK-era write-up: [`RESULTS.md`](https://github.com/NORTHTEKDevs/fac
 ### What is proven, and by what
 
 Every claim below is re-checked by `python scripts/harden.py` in about 80 seconds, and by
-CI on every push. It does not merely run the proofs -- it then **breaks the code twelve ways
+CI on every push. It does not merely run the proofs -- it then **breaks the code fourteen ways
 and requires each proof to notice**. A surviving mutant fails the build, because it marks a
 defence that nothing tests.
 
 ```
 PROOFS
-  full suite                                          816 passed
+  full suite                                          689 passed, 4 skipped
   value grammar vs exact-arithmetic oracle             13 passed
   residue and conditional verdict paths                79 passed
   safety invariants I1-I7                               9 passed
 DOMAINS
   every shipped domain loads, validates, lints clean   43 loaded, 0 bad
-MUTATION -- each proof must CATCH a broken defence    12 mutants, 12 caught
+MUTATION -- each proof must CATCH a broken defence    14 mutants, 14 caught
 
-HARDEN PASSED: 19/19 checks in 148s
+HARDEN PASSED: 21/21 checks in 38s
 ```
 
 | | |
@@ -258,7 +258,7 @@ python scripts/soak.py          # live pipeline, safety invariants on every verd
 
 `acceptance.py` found that four test modules hard-required an optional dependency, so a
 fresh clone got four collection errors and ran zero tests. A clean-clone run now reports
-654 passed, 4 skipped -- fewer than the full suite's 816 because the minimal environment
+689 passed, 4 skipped -- fewer than the full suite's 851 because the minimal environment
 runs only the tests that need no optional extras. `soak.py`'s first full campaign adjudicated **142 live verdicts across eight
 domains with every safety invariant holding** -- the first check here that exercises the
 configuration production would actually run.
@@ -396,7 +396,7 @@ python -m venv .venv
 ./.venv/Scripts/python.exe -m pip install -e .
 ./.venv/Scripts/python.exe -m pip install -e ../rck   # path to your local RCK checkout
 
-# run the test suite (816 tests, no network, <10s)
+# run the test suite (851 tests, no network, <10s)
 ./.venv/Scripts/python.exe -m pytest tests/ -q
 
 # reproduce the headline guarantee measurement (N=1500/class against the live KB)

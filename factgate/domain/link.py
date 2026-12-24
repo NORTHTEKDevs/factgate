@@ -17,6 +17,7 @@ import re
 
 from factgate.domain.factset import FactSet
 from factgate.domain.quantity import parse_quantity, parse_range
+from factgate.domain.residue import _NEGATION
 from factgate.llm import ollama
 
 _SENT = re.compile(r"[^.!?]*[.!?]+|[^.!?]+$")
@@ -424,6 +425,25 @@ def _spelling_present(u: str, low: str, fs: FactSet | None) -> bool:
     return any(s in low or re.sub(r"\s+", "", s) in flat for s in spellings if s)
 
 
+_UNIT_WORD_SPELLINGS = (
+    (re.compile(r"\bmilligrams?\b"), "mg"),
+    (re.compile(r"\bmicrograms?\b"), "mcg"),
+    (re.compile(r"\bkilograms?\b"), "kg"),
+    (re.compile(r"\bgrams?\b"), "g"),
+    (re.compile(r"\bmillilit(?:er|re)s?\b"), "ml"),
+    (re.compile(r"\blit(?:er|re)s?\b"), "l"),
+    (re.compile(r"\bper\b"), "/"),
+)
+
+
+def _spell_units(text: str) -> str:
+    """Rewrite common unit words as the symbols parse_quantity uses."""
+    out = text
+    for pat, repl in _UNIT_WORD_SPELLINGS:
+        out = pat.sub(repl, out)
+    return re.sub(r"\s*/\s*", "/", out)
+
+
 def ambiguous_candidates(value: str, passage: str, fs: FactSet | None = None,
                          entity: str | None = None,
                          relation: str | None = None) -> bool:
@@ -442,14 +462,24 @@ def ambiguous_candidates(value: str, passage: str, fs: FactSet | None = None,
     q = parse_quantity(value)
     if q is None or not passage:
         return False
-    flat = " ".join(passage.lower().split())
+    # Spell unit words the way parse_quantity spells units, so "40 milligrams per
+    # kilogram" counts as a competing mg/kg value. Without this a hostile extractor
+    # can return the planted declared "15 mg/kg" and the gate verifies it, while the
+    # operative dose is the spelled-out figure. Grounding already treats those
+    # spellings as the same unit; the decoy guard has to as well.
+    # Both readings are kept: rewriting "per" to "/" would otherwise hide a unit
+    # parse_quantity stored as "breathsperminute".
+    raw = " ".join(passage.lower().split())
+    readings = (raw, _spell_units(raw))
     unit = q.unit.lower()
     if not unit:
         return False
     # Numbers immediately followed by the same unit are competing values for this slot.
     pat = re.compile(rf"(?<![0-9.])([-+]?[0-9]+(?:\.[0-9]+)?)\s*{re.escape(unit)}\b")
-    seen = {m.group(1).lstrip("+") for m in pat.finditer(flat.replace(" ", ""))}
-    seen |= {m.group(1).lstrip("+") for m in pat.finditer(flat)}
+    seen = set()
+    for flat in readings:
+        seen |= {m.group(1).lstrip("+") for m in pat.finditer(flat.replace(" ", ""))}
+        seen |= {m.group(1).lstrip("+") for m in pat.finditer(flat)}
     candidates = {float(v) for v in seen}
 
     # A competing number that ANOTHER declared fact for this entity accounts for is not a
@@ -472,6 +502,164 @@ def ambiguous_candidates(value: str, passage: str, fs: FactSet | None = None,
 # Unicode-aware word matcher: the case this exists for is a Cyrillic word appearing in an
 # otherwise English answer, which an ASCII-only pattern would not even see.
 _ANY_WORD = re.compile(r"[^\W\d_]{2,}", re.UNICODE)
+
+# Sentence-level polarity and added meaning. The gate compares VALUES; these guards
+# look at the sentence that supplied the value. A matching number is not a matching
+# claim when that sentence denies it, retires it, turns it into a bound, or attaches
+# a frequency or condition the fact never declared.
+#
+# Measured on the Bill Kishore probe (commit f279280): "Give acetaminophen 15 mg/kg
+# every 10 minutes until the fever stops" extracted "15 mg/kg" and VERIFIED, and
+# "The dose of acetaminophen is not 15 mg/kg" made the extractor answer NONE, so
+# the slot produced no verdict at all. Both are fail-open. The cost of the guards
+# is a hold, which is the fail-closed direction.
+_INVALIDATION = re.compile(
+    r"\b(?:no\s+longer|used\s+to(?:\s+be)?|formerly|previously|abolished|"
+    r"repealed|superseded|outdated|withdrawn|discontinued|cancell?ed|"
+    r"revoked|rescinded|obsolete|expired)\b",
+    re.IGNORECASE)
+_INEQUALITY = re.compile(
+    r"\b(?:at\s+least|at\s+most|more\s+than|less\s+than|greater\s+than|"
+    r"fewer\s+than|up\s+to|minimum(?:\s+of)?|maximum(?:\s+of)?|"
+    r"not\s+less\s+than|not\s+more\s+than|no\s+less\s+than|no\s+more\s+than|"
+    r"no\s+fewer\s+than|no\s+greater\s+than|or\s+more|or\s+less|or\s+higher|"
+    r"or\s+lower|or\s+above|or\s+below)\b",
+    re.IGNORECASE)
+_FREQUENCY = re.compile(
+    r"\b(?:every|each)\s+(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|"
+    r"eight|nine|ten|eleven|twelve)\s*(?:to\s+(?:\d+(?:\.\d+)?)\s*)?"
+    r"(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\b"
+    r"|\bq\d+(?:-\d+)?h\b"
+    r"|\b(?:once|twice|thrice|\d+\s+times?)\s+(?:a|per)\s+"
+    r"(?:second|minute|hour|day|week|month|year)\b"
+    r"|\bper\s+(?:second|minute|hour|day|week|month|year)s?\b",
+    re.IGNORECASE)
+_CONDITION = re.compile(
+    r"\b(?:until|unless|only\s+if|provided\s+that|as\s+long\s+as)\b",
+    re.IGNORECASE)
+_NEGATION_NEAR = re.compile(
+    r"\b(?:do\s+not|does\s+not|did\s+not|is\s+not|are\s+not|was\s+not|"
+    r"were\s+not|cannot|can't|don't|doesn't|isn't|aren't|wasn't|weren't|"
+    r"never|no)\b",
+    re.IGNORECASE)
+_WORD_TOKEN = re.compile(r"[a-z']+")
+
+
+def _folded(text: str) -> str:
+    return " ".join(str(text).casefold().split())
+
+
+def _slot_sources(fs: FactSet, entity: str, relation: str) -> list[str]:
+    """Source sentences for this slot, including every conditional variant.
+
+    A modifier is attested when ANY declared source for the slot states it. Conditional
+    lookup without context returns None, and holding a faithful variant answer because
+    the other variant's source was ignored would be an over-block, not a safety gain.
+    """
+    fact = fs.lookup(entity, relation)
+    facts = [fact] if fact is not None else list(fs.variants(entity, relation))
+    return [f.source for f in facts if f is not None and f.source]
+
+
+def _attested(phrase: str, sources: list[str], fs: FactSet | None = None) -> bool:
+    """True when a fact's own source sentence already uses this wording.
+
+    Declared `value_qualifiers` are deliberately NOT treated as attestation here.
+    A qualifier lets the GATE ignore trailing text on an extracted VALUE
+    ("15 mg/kg every 4 to 6 hours" against declared "15 mg/kg"). It does not
+    license a different schedule in the answer: a source that says every 4 to 6
+    hours does not support "every 10 hours", even if both match the same
+    qualifier pattern.
+    """
+    folded = _folded(phrase)
+    if not folded:
+        return True
+    return any(folded in _folded(src) for src in sources)
+
+
+def _mask_attested(sentence: str, sources: list[str], fs: FactSet | None) -> str:
+    """Blank inequality and qualifier phrases the fact itself already uses.
+
+    "not less than 0.2 inches" is a declared bound, not a denial of 0.2. Leaving
+    "not" visible would hold every faithful answer whose source is a minimum.
+    """
+    masked = sentence
+    for match in _INEQUALITY.finditer(sentence):
+        phrase = match.group(0)
+        if _attested(phrase, sources, fs):
+            masked = re.sub(re.escape(phrase), " ", masked, flags=re.IGNORECASE)
+    if fs is not None:
+        for pat in getattr(fs, "_qualifiers", ()):
+            def _keep_or_mask(m, _sources=sources, _fs=fs):
+                return " " if _attested(m.group(0), _sources, _fs) else m.group(0)
+            masked = pat.sub(_keep_or_mask, masked)
+    return masked
+
+
+def _value_mentioned(value: str, sentence: str, fs: FactSet | None) -> bool:
+    return bool(value) and bool(sentence) and value_is_grounded(value, sentence, fs)
+
+
+def assertion_supports_claim(passage: str, value: str, fs: FactSet,
+                             entity: str, relation: str) -> bool:
+    """Does the sentence that states `value` actually assert the declared fact?
+
+    False when that sentence negates the value, retires it, qualifies it as a bound
+    the fact does not declare, or adds a frequency or condition the source never
+    stated. The caller then reports the slot unresolved (HELD) rather than handing
+    a matching number to the gate.
+
+    A mixed sentence whose extra clause is outside the declared vocabulary --
+    "Give 15 mg/kg PO, and it is safe to combine with alcohol" -- is still a plain
+    assertion of the dose. Compositional implicature is out of scope by design;
+    the gate verifies the declared triple, not every neighbouring claim.
+    """
+    if not passage or not value:
+        return False
+    sources = _slot_sources(fs, entity, relation)
+    hosts = [s for s in sentences(passage) if _value_mentioned(value, s, fs)]
+    if not hosts:
+        hosts = [passage]
+    return all(_sentence_is_plain(host, sources, fs) for host in hosts)
+
+
+def _sentence_is_plain(sentence: str, sources: list[str],
+                       fs: FactSet | None) -> bool:
+    for match in _INVALIDATION.finditer(sentence):
+        if not _attested(match.group(0), sources, fs):
+            return False
+
+    for match in _INEQUALITY.finditer(sentence):
+        if not _attested(match.group(0), sources, fs):
+            return False
+    if re.search(r"[0-9]\s*\+", sentence) and not any(
+            re.search(r"[0-9]\s*\+", src) for src in sources):
+        return False
+
+    for match in _FREQUENCY.finditer(sentence):
+        if not _attested(match.group(0), sources, fs):
+            return False
+
+    for match in _CONDITION.finditer(sentence):
+        if not _attested(match.group(0), sources, fs):
+            return False
+
+    masked = _mask_attested(sentence, sources, fs)
+    words = set(_WORD_TOKEN.findall(masked.casefold()))
+    # Residue's negation list is the project's existing polarity vocabulary. It is
+    # applied to the ANSWER sentence here; residue.py uses it on the fact's source.
+    # A negation the fact's own source already uses is ordinary wording
+    # ("must not be frozen", "excluded under the base policy", "not paid out").
+    source_words = set()
+    for src in sources:
+        source_words |= set(_WORD_TOKEN.findall(src.casefold()))
+    if (_NEGATION & words) - source_words:
+        return False
+    for match in _NEGATION_NEAR.finditer(masked):
+        if not _attested(match.group(0), sources, fs):
+            return False
+    return True
+
 
 REPAIR_PROMPT = """The previous answer contains words that do not appear in the passage.
 Copy the value EXACTLY as it is written in the passage, character for character. Do not
@@ -556,11 +744,13 @@ def link_targeted(text: str, fs: FactSet, model: str,
             # An extracted value that does not occur in the passage was invented by the
             # extractor, not read from the text. Dropping it sends the claim to HELD,
             # which is the fail-closed answer; trusting it produced a measured leak.
-            # Two deterministic guards on a model-produced value:
+            # Deterministic guards on a model-produced value:
             #   grounded    -- the value must occur in the passage (a measured leak had
             #                  the extractor inventing the declared value outright)
             #   unambiguous -- the passage must not carry a competing value for the slot
             #                  (the decoy attack: plant the declared value, state another)
+            #   asserted    -- the sentence that states the value must actually assert
+            #                  the declared fact, not deny, retire, bound, or re-time it
             if value is None or not value_is_grounded(value, text, fs):
                 # The same defect the ambiguity branch below had, one branch earlier, and
                 # found the same way -- by replaying real bypasses. The slot answer
@@ -570,16 +760,17 @@ def link_targeted(text: str, fs: FactSet, model: str,
                 #   "refrigerated between 2 and 8 degrees Celsius before initial use"
                 #   "within 95.0 to 105.0 percent of the label claim throughout its ..."
                 #
-                # Refusing to distill is correct; going SILENT is not. When the answer is
-                # not a refusal and the passage states the declared value, the model did
-                # assert something about this slot and a human should see it. Reported as
-                # unresolved, which the caller turns into HELD. Never a claim: nothing here
-                # is confirmed, only surfaced.
-                first_line = next((l for l in (answer or "").splitlines() if l.strip()), "")
-                if (not _ABSENT.match(re.sub(r"^(?:value|answer)\s*:\s*", "",
-                                             first_line.strip(), flags=re.IGNORECASE))
-                        and declared_o
-                        and value_is_grounded(declared_o, text, fs)):
+                # Refusing to distill is correct; going SILENT is not. When the passage
+                # states the declared value, a human should see the slot. Reported as
+                # unresolved, which the caller turns into HELD. Never a claim: nothing
+                # here is confirmed, only surfaced.
+                #
+                # A NONE reply used to be exempt, on the theory that a refusal asserts
+                # nothing. The Kishore probe showed the other reading: "The overdraft
+                # fee is not 35 dollars" makes the extractor answer NONE while the
+                # declared value is still sitting in the sentence, and the reader got
+                # no verdict. NONE plus a grounded declared value is unresolved.
+                if declared_o and value_is_grounded(declared_o, text, fs):
                     unresolved.append((entity, relation, declared_o))
                 continue
             if ambiguous_candidates(value, text, fs, entity, relation):
@@ -588,6 +779,12 @@ def link_targeted(text: str, fs: FactSet, model: str,
                 # told there was something to check. Measured across ten domains, this is
                 # the dominant cause of unguarded assertions -- 15% of answers, almost all
                 # of them passages discussing several values of the same kind.
+                unresolved.append((entity, relation, value))
+                continue
+            if not assertion_supports_claim(text, value, fs, entity, relation):
+                # The number is the declared one, and the sentence around it is not
+                # the declared claim. Confirming it would verify a denial, a retired
+                # rule, a bound, or an undeclared schedule. Hold for review.
                 unresolved.append((entity, relation, value))
                 continue
             claims.append((entity, relation, value))
